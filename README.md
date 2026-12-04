@@ -17,8 +17,10 @@ Two switches in the bar (and in the hero and mobile sheet): **light/dark** and
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build && npm start
+npm run dev         # http://localhost:3000
+npm run build       # OpenNext build -> .open-next/worker.js (what Workers runs)
+npm run preview     # the real worker in workerd on http://localhost:8787
+npm run build:next && npm start   # plain Next server, no Cloudflare involved
 ```
 
 Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 ·
@@ -155,3 +157,28 @@ through `postcss.config.mjs`, TypeScript strict. There was no `/components/ui`
 folder before this build — it was created because shadcn resolves every
 registry item there, and `components.json` hard-codes that alias; keeping the
 folder is what makes `npx shadcn@latest add button` land in the right place.
+
+## Deploying (Cloudflare Workers)
+
+The site is served by the `rivo-cafe` Worker through
+[OpenNext](https://opennext.js.org/cloudflare). Every route is prerendered, so
+the worker mostly hands requests to Workers Static Assets.
+
+| piece | value |
+| --- | --- |
+| `wrangler.jsonc` | worker `rivo-cafe`, entry `.open-next/worker.js`, assets `.open-next/assets` → `ASSETS`, flags `nodejs_compat` + `global_fetch_strictly_public` |
+| `open-next.config.ts` | default Cloudflare config; `buildCommand` pinned to `npx next build` so the two build commands cannot recurse |
+| `npm run build` | `opennextjs-cloudflare build` — produces the deployable worker |
+| `npm run deploy` | builds, then `wrangler deploy` (needs `wrangler login` or `CLOUDFLARE_API_TOKEN`) |
+| `.nvmrc` | `22` |
+
+Workers Builds settings for the `rivo-cafe` project must be:
+
+- **Root directory** `/`
+- **Build command** `npm run build` (or `npx opennextjs-cloudflare build`)
+- **Deploy command** `npx wrangler deploy`
+- **Node version** 22 (`.nvmrc` already pins it)
+
+A plain `next build` is *not* deployable as a worker — if the build command is
+still Next-specific in the dashboard, the deploy step fails with a missing
+`.open-next/worker.js`.
