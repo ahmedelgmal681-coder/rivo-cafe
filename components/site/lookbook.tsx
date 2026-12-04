@@ -31,7 +31,11 @@ export function Lookbook() {
 
       <div className="columns-2 gap-1.5 px-1.5 pb-1.5 md:columns-3 lg:columns-4 [&>*]:mb-1.5">
         {LOOKBOOK.map((tile, i) => (
-          <figure key={tile.src} className="drift group relative break-inside-avoid overflow-hidden bg-navy">
+          <figure
+            key={tile.src}
+            className="drift group relative break-inside-avoid overflow-hidden bg-navy bg-cover bg-center"
+            style={{ backgroundImage: `url(${tile.src.replace(".webp", "-blur.webp")})` }}
+          >
             <img
               src={tile.src}
               alt={tile.alt}
