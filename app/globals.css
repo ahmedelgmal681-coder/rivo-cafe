@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   RIVO — design tokens
+   Sampled from the brand's own posters: deep royal ink, cobalt, cream enamel,
+   and the magenta sticker that shows up on every drop.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-navy: #06184a;
+  --color-navy-2: #0a2158;
+  --color-deep: #030b26;
+  --color-blue: #1b34c4;
+  --color-electric: #2b44ff;
+  --color-cream: #efeadf;
+  --color-cream-2: #e2dccb;
+  --color-magenta: #c2077e;
+  --color-mist: #a9b4d0;
+
+  --font-display: "Archivo Variable", "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mark: "Syncopate", "Archivo Variable", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    --page: var(--color-navy);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background: var(--color-deep);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-magenta);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-deep);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-cream) 24%, transparent);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-cream) 40%, transparent);
+  }
+}
+
+@layer components {
+  /* The brand's display face: ultra-wide Archivo, tight and tall. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 125%;
+    font-variation-settings: "wdth" 125, "wght" 800;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.86;
+  }
+
+  .display-tight {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 112%;
+    font-variation-settings: "wdth" 112, "wght" 700;
+    letter-spacing: -0.015em;
+    line-height: 0.92;
+  }
+
+  /* Wide, spaced-out caps — the label voice on cups and stickers. */
+  .mark {
+    font-family: var(--font-mark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* Chromatic split borrowed from the posters' printed misregistration. */
+  .chroma {
+    text-shadow:
+      -0.035em 0 color-mix(in srgb, var(--color-magenta) 72%, transparent),
+      0.035em 0 color-mix(in srgb, var(--color-electric) 72%, transparent);
+  }
+
+  /* A whisper of press grain on the paper sections. */
+  .paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--grain);
+    opacity: 0.08;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--grain);
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    background: var(--color-magenta);
+    color: var(--color-cream);
+    font-family: var(--font-mark);
+    font-weight: 700;
+    font-size: 0.625rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 96% 100%, 0 100%);
+  }
+
+  .hairline {
+    border-color: color-mix(in srgb, currentColor 18%, transparent);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+ &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* --- motion ---------------------------------------------------------------- */
+@keyframes rivo-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes rivo-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes rivo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marquee-track {
+  animation: rivo-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+.reveal {
+  animation: rivo-rise 0.9s var(--ease-out-expo) both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 38%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
+/* A slow scroll-driven drift for the big editorial photos. */
+.drift img {
+  transition: transform 1.2s var(--ease-out-expo);
+}
+.drift:hover img {
+  transform: scale(1.035);
+}
