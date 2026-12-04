@@ -15,13 +15,13 @@ export function SectionLabel({
     <div
       className={cn(
         "flex items-center gap-4 text-[10px] font-medium uppercase tracking-[0.28em]",
-        tone === "dark" ? "text-navy/45" : "text-cream/45",
+        tone === "dark" ? "text-ink/45" : "text-chalk/45",
         className,
       )}
     >
-      <span className={cn("inline-block size-1.5 rounded-full", tone === "dark" ? "bg-magenta" : "bg-magenta")} />
+      <span className="inline-block size-1.5 rounded-full bg-magenta" />
       <span className="tabular-nums">{index}</span>
-      <span className={cn("h-px w-8", tone === "dark" ? "bg-navy/20" : "bg-cream/20")} />
+      <span className={cn("h-px w-8", tone === "dark" ? "bg-ink/20" : "bg-chalk/20")} />
       <span>{children}</span>
     </div>
   );

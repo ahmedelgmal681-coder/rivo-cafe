@@ -8,6 +8,9 @@ brand's own imagery.
 Live sections: pendulum hero → marquee → the DNA → menu (with bag) → brew bar
 → "one more sip" band → the grid → branches → footer.
 
+Two switches in the bar (and in the hero and mobile sheet): **light/dark** and
+**English/العربية** with a full RTL layout.
+
 ---
 
 ## Run it
@@ -23,22 +26,45 @@ shadcn project structure (`components.json`, `@/components/ui`, `@/lib/utils`).
 
 ## Brand kit
 
-| token | value | where |
-| --- | --- | --- |
-| navy | `#06184a` | primary ink, hero question face |
-| deep | `#030b26` | page ground, overlays |
-| cobalt | `#1b34c4` | hover/CTA accent |
-| electric | `#2b44ff` | chromatic split |
-| cream | `#efeadf` | hero answer face, paper |
-| cream-2 | `#e2dccb` | alternate paper section |
-| magenta | `#c2077e` | stickers, badges, small accents |
+| token | light | dark | where |
+| --- | --- | --- | --- |
+| `night` | `#06184a` | `#030b26` | always-dark editorial sections |
+| `deep` | `#030b26` | `#01050f` | page ground, overlays |
+| `paper` | `#efeadf` | `#0a1b45` | paper sections (flip with the theme) |
+| `paper-2` | `#e2dccb` | `#071533` | alternate paper section |
+| `ink` | `#06184a` | `#ece7db` | text on paper |
+| `chalk` | `#efeadf` | `#efeadf` | text on night |
+| `solid` | `#06184a` | `#efeadf` | primary pill on paper (inverts) |
+| `magenta` | `#c2077e` | `#c2077e` | stickers, badges, small accents |
+
+Roles, not colours: sections ask for `bg-paper text-ink` or `bg-night
+text-chalk`, and the concrete hex lives in two places — `@theme` for light and
+`[data-theme="dark"]` for dark — so the theme switch is a single attribute on
+`<html>`.
 
 Type: **Archivo Variable** (`wdth` 125 / `wght` 800) for display, **Syncopate**
-for the wordmark and cup-style labels, **Space Grotesk Variable** for body. All
+for the wordmark and cup-style labels, **Space Grotesk Variable** for body.
+Arabic swaps to **Alexandria** for display and **Readex Pro** for text (tracking
+is collapsed in Arabic because positive letter-spacing breaks the joins). All
 self-hosted through `@fontsource` so the site does not depend on Google Fonts.
 
 Copy in the site is the brand's own voice: *Your coffee, your DNA · Rivofy your
 mind · Taste boldness. Live limitless. · New wave, RIVOFIED.*
+
+## Theme & language
+
+- `components/site/settings.tsx` holds one provider for both: locale + theme,
+  persisted in `localStorage` (`rivo.locale`, `rivo.theme`), applied to
+  `<html lang dir data-theme>`.
+- A tiny pre-paint script (`BOOT_SCRIPT` in the same file, injected in
+  `app/layout.tsx`) applies the stored theme and language before first paint.
+  Dark mode defaults to the OS preference; Arabic hides the first frame until
+  React mounts so the page never flashes English.
+- **Every string lives in `lib/i18n.ts`** (`en` and `ar` are typed against the
+  same `Dict`), and **every price/id/link lives in `lib/content.ts`**. Adding a
+  language is one more object in `DICTS`.
+- The pendulum hero takes `arabic` + `lineRatio` so the fitted headline uses
+  Arabic leading; its bar/sheet get the same toggles through a `tools` prop.
 
 ## What is where
 
@@ -61,7 +87,9 @@ components/
   site/lookbook.tsx            @rivo_coffee grid
   site/branches.tsx            three doors + delivery panel
   site/footer.tsx, newsletter.tsx
-lib/content.ts             all copy, menu, branches, links — edit here
+  site/settings.tsx            theme + locale provider, toggles, boot script
+lib/i18n.ts                every string, en + ar
+lib/content.ts             prices, ids, links, images — structural data
 lib/utils.ts               cn()
 public/img/*.webp          resized Instagram assets
 public/brand/*             logo mark, charm, icons, OG card
@@ -70,7 +98,8 @@ scripts/prep-images.py     regenerates everything in public/ from the sources
 ```
 
 To change prices, drinks, branch addresses or the Talabat link, edit
-`lib/content.ts` — no component changes needed.
+`lib/content.ts`; to change wording in either language, edit `lib/i18n.ts` — no
+component changes needed.
 
 ### Placeholders worth replacing
 
@@ -80,6 +109,8 @@ To change prices, drinks, branch addresses or the Talabat link, edit
   the exact street.
 - `SITE.talabat` points at the El-Teraa Talabat listing, `SITE.phone` at the
   bar's published number, and `metadataBase` at `rivo.coffee`.
+- The Arabic version is client-switched; if you need Arabic HTML for SEO, add
+  `/ar` routing on top of the same `DICTS`.
 - The newsletter form is front-end only — wire `components/site/newsletter.tsx`
   to your provider.
 
