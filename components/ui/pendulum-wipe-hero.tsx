@@ -52,11 +52,24 @@ export type PendulumWipeHeroProps = {
   charm?: string;
   /** Keep swinging while idle. */
   autoplay?: boolean;
+  /** Extra controls (theme / language) rendered in the bar and the sheet. */
+  tools?: React.ReactNode;
+  /** Line-box ratio for the headline. 0.86 for Archivo, ~1.18 for Arabic. */
+  lineRatio?: number;
+  /** Arabic (or any joining script): kill tracking and loosen the leading. */
+  arabic?: boolean;
+  hint?: string;
+  charmAria?: string;
+  brandAria?: string;
+  searchAria?: string;
+  searchLabel?: string;
+  menuAria?: string;
+  bagLabel?: (n: number) => string;
   className?: string;
 };
 
-const INK = "#06184a";
-const BONE = "#efeadf";
+const INK = "var(--hero-ink, #06184a)";
+const BONE = "var(--hero-bone, #efeadf)";
 const MAGENTA = "#c2077e";
 const CHARM = "/brand/charm.png";
 
@@ -243,7 +256,12 @@ const css =
   ".pwh-charm{position:relative;display:block;padding:0;margin:0;border:0;background:transparent;cursor:grab;touch-action:none;transform-origin:50% 1%;-webkit-tap-highlight-color:transparent}" +
   ".pwh-charm:active{cursor:grabbing}" +
   ".pwh-charm img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;-webkit-user-drag:none}" +
-  ".pwh-hint{position:absolute;right:var(--pwh-g);bottom:calc(var(--pwh-g) + 2px);font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;opacity:.45;z-index:6;pointer-events:none}" +
+  ".pwh-appearance{display:flex;align-items:center;gap:6px;margin-inline-end:4px}" +
+  ".pwh-sheet-tools{display:flex;align-items:center;gap:8px;margin:18px 0 6px}" +
+  ".pwh-root[data-ar=\"1\"] .pwh-sheet ul a{letter-spacing:0;line-height:1.25}" +
+  ".pwh-root[data-ar=\"1\"] .pwh-head{text-transform:none}" +
+  ".pwh-root[data-ar=\"1\"] .pwh-logo{letter-spacing:.04em}" +
+  ".pwh-hint{position:absolute;inset-inline-end:var(--pwh-g);bottom:calc(var(--pwh-g) + 2px);font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;opacity:.45;z-index:6;pointer-events:none}" +
   ".pwh-root a:focus-visible,.pwh-root button:focus-visible{outline:2px solid currentColor;outline-offset:3px}" +
   ".pwh-charm:focus-visible{outline-color:#9a9a9a}" +
   ".pwh-sheet{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;padding:var(--pwh-g);box-sizing:border-box;transform:translateY(-102%);transition:transform .5s cubic-bezier(.2,.9,.25,1),visibility 0s .5s;visibility:hidden}" +
@@ -313,6 +331,16 @@ export function PendulumWipeHero({
   onSearch,
   charm = CHARM,
   autoplay = true,
+  tools,
+  lineRatio = 0.86,
+  arabic = false,
+  hint = "Drag the charm",
+  charmAria = "Swing the RIVO charm to flip the page",
+  brandAria = "RIVO — back to top",
+  searchAria = "Search the menu",
+  searchLabel = "Search",
+  menuAria = "Menu",
+  bagLabel,
   className,
 }: PendulumWipeHeroProps) {
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -377,6 +405,7 @@ export function PendulumWipeHero({
       const avail = w - 2 * g - 8;
       const probe = document.createElement("span");
       probe.className = "pwh-probe";
+      probe.style.letterSpacing = arabic ? "0" : "-0.022em";
       el.appendChild(probe);
       const widthOf = (t: string) => {
         probe.textContent = t;
@@ -386,8 +415,8 @@ export function PendulumWipeHero({
         const ls = lines(t);
         let widest = 0;
         for (const l of ls) widest = Math.max(widest, widthOf(l));
-        const s = Math.max(26, Math.min((avail / Math.max(1, widest)) * 100, w * 0.115, (h * 0.34) / (ls.length * 0.86)));
-        return { s, w: (widest * s) / 100, h: ls.length * 0.86 * s };
+        const s = Math.max(26, Math.min((avail / Math.max(1, widest)) * 100, w * 0.115, (h * 0.34) / (ls.length * lineRatio)));
+        return { s, w: (widest * s) / 100, h: ls.length * lineRatio * s };
       };
       const q = questions.map(sizeOf);
       const a = answers.map(sizeOf);
@@ -417,7 +446,7 @@ export function PendulumWipeHero({
       alive = false;
       ro.disconnect();
     };
-  }, [questions, answers]);
+  }, [questions, answers, lineRatio, arabic]);
 
   // The loop.
   React.useEffect(() => {
@@ -671,7 +700,7 @@ export function PendulumWipeHero({
         <div className="pwh-wash" />
         <div className="pwh-grain" />
         <header className="pwh-bar pwh-fade">
-          <a className="pwh-brand" href="#top" tabIndex={tab} aria-label={`${brand} — back to top`}>
+          <a className="pwh-brand" href="#top" tabIndex={tab} aria-label={brandAria}>
             <img className="pwh-mark" src={logo} alt="" width={30} height={30} />
             <span className="pwh-logo">{brand}</span>
           </a>
@@ -686,17 +715,18 @@ export function PendulumWipeHero({
               ))}
             </ul>
           </nav>
-          <div className="pwh-tools">
-            <button type="button" className="pwh-tool" tabIndex={tab} onClick={onSearch} aria-label="Search the menu">
+          <div className="pwh-tools" inert={cream ? true : undefined}>
+            {tools ? <div className="pwh-appearance">{tools}</div> : null}
+            <button type="button" className="pwh-tool" tabIndex={tab} onClick={onSearch} aria-label={searchAria}>
               <SearchIcon />
-              <span className="pwh-tool-label">Search</span>
+              <span className="pwh-tool-label">{searchLabel}</span>
             </button>
             <button
               type="button"
               className="pwh-tool"
               tabIndex={tab}
               onClick={onBag}
-              aria-label={"Bag, " + bagCount + (bagCount === 1 ? " item" : " items")}
+              aria-label={bagLabel ? bagLabel(bagCount) : "Bag, " + bagCount + (bagCount === 1 ? " item" : " items")}
             >
               <BagIcon />
               <span className="pwh-count" style={{ background: fg, color: bg }}>
@@ -709,7 +739,7 @@ export function PendulumWipeHero({
               className="pwh-tool pwh-menu"
               tabIndex={tab}
               aria-expanded={menu}
-              aria-label="Menu"
+              aria-label={menuAria}
               onClick={() => setMenu(true)}
             >
               <MenuIcon />
@@ -718,7 +748,12 @@ export function PendulumWipeHero({
         </header>
         <h1
           className="pwh-head"
-          style={{ fontSize: fs ? fs.toFixed(2) + "px" : "10cqw", visibility: fit ? "visible" : "hidden" }}
+          style={{
+            fontSize: fs ? fs.toFixed(2) + "px" : "10cqw",
+            lineHeight: lineRatio,
+            letterSpacing: arabic ? 0 : undefined,
+            visibility: fit ? "visible" : "hidden",
+          }}
         >
           {lines(list[idx]).map((l, i) => (
             <span key={i} className="pwh-line pwh-in" style={{ animationDelay: (0.55 + i * 0.09).toFixed(2) + "s" }}>
@@ -745,6 +780,7 @@ export function PendulumWipeHero({
     <div
       ref={rootRef}
       id="top"
+      data-ar={arabic ? "1" : undefined}
       className={"pwh-root" + (className ? " " + className : "")}
       onPointerMove={onRootMove}
       style={
@@ -772,7 +808,7 @@ export function PendulumWipeHero({
           ref={charmRef}
           type="button"
           className="pwh-charm"
-          aria-label="Swing the RIVO charm to flip the page"
+          aria-label={charmAria}
           onPointerDown={onCharmDown}
           onPointerMove={onCharmMove}
           onPointerUp={onCharmUp}
@@ -790,7 +826,7 @@ export function PendulumWipeHero({
         </button>
       </div>
       <span className="pwh-hint" aria-hidden="true">
-        Drag the charm
+        {hint}
       </span>
       <div
         ref={sheetRef}
@@ -798,7 +834,7 @@ export function PendulumWipeHero({
         data-open={menu}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={menuAria}
         style={{ background: INK, color: BONE }}
       >
         <div className="pwh-sheet-top">
@@ -828,6 +864,7 @@ export function PendulumWipeHero({
             </li>
           ))}
         </ul>
+        {tools ? <div className="pwh-sheet-tools">{tools}</div> : null}
         <a
           className="pwh-cta"
           href={ctaHref}
