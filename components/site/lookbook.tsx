@@ -38,8 +38,8 @@ export function Lookbook() {
               className="w-full object-cover"
               loading={i < 2 ? "eager" : "lazy"}
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep/85 via-deep/0 to-deep/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-            <figcaption className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 opacity-0 transition-all duration-500 group-hover:opacity-100">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep/85 via-deep/0 to-deep/0 opacity-70 transition-opacity duration-500 md:opacity-0 md:group-hover:opacity-100" />
+            <figcaption className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 opacity-100 transition-all duration-500 md:opacity-0 md:group-hover:opacity-100">
               <span className="font-mark text-[9.5px] uppercase leading-relaxed tracking-[0.18em]">
                 {tile.caption}
               </span>

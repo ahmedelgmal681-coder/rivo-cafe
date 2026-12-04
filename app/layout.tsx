@@ -5,8 +5,6 @@ import "@fontsource/syncopate/400.css";
 import "@fontsource/syncopate/700.css";
 import "./globals.css";
 
-import { SITE } from "@/lib/content";
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://rivo.coffee"),
   title: {
@@ -37,7 +35,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#06184a",
-  colorScheme: "dark light",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -51,7 +49,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to the menu
         </a>
         {children}
-        <span className="sr-only">{SITE.bio}</span>
       </body>
     </html>
   );

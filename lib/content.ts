@@ -199,7 +199,7 @@ export const BRANCHES: Branch[] = [
 ];
 
 export const LOOKBOOK = [
-  { src: "/img/future.webp", alt: "Two friends holding RIVO cups in front of a mirror wall", caption: "One more sip into the future", span: "tall" },
+  { src: "/img/streetside.webp", alt: "A RIVOFIED sweatshirt glowing under blue light", caption: "Blue hour, 2K27", span: "tall" },
   { src: "/img/rivofied.webp", alt: "RIVOFIED sweatshirt holding a cookie-topped RIVO cup", caption: "Winter Edition 2K27", span: "wide" },
   { src: "/img/community.webp", alt: "Two people in RIVO shirts pulling faces", caption: "RIVOFIED, together", span: "tall" },
   { src: "/img/summer-drops.webp", alt: "Three summer edition RIVO drinks on a blue table", caption: "Last summer drops", span: "tall" },
